@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Правда или действие</title>
+<meta name="description" content="Игра для компании и для двоих. Один телефон на всех, без установки и регистрации.">
+<meta property="og:title" content="Правда или действие">
+<meta property="og:description" content="Откройте на одном телефоне и передавайте по кругу.">
+<meta name="theme-color" content="#17131f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232746f5' d='M0 0h32v11L0 21z'/%3E%3Cpath fill='%23ff5a36' d='M32 11v21H0V21z'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#17131f;--paper:#f6f1ea;--truth:#2746f5;--dare:#ff5a36;--dim:#b3abc0;--line:#453d54}
+*,::before{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--ink);color:var(--paper);font:400 17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.screen{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
+.wrap{width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;flex:1}
+h1,h2,.huge{font-weight:900;line-height:1;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(46px,14vw,72px);margin:12px 0 28px}
+h1 span{display:block}
+h1 .t{color:#8b9bff}h1 .d{color:var(--dare);padding-left:.7em}
+h2{font-size:20px;letter-spacing:-.01em;margin:0 0 12px}
+section{margin-bottom:28px}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;height:52px;padding:0 16px;border:2px solid var(--line);border-radius:12px;background:transparent}
+input::placeholder{color:var(--dim)}
+.add{padding:0 18px;border-radius:12px;background:var(--line);font-weight:700}
+#players{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin-top:12px}
+#players button{min-height:44px;padding:0 14px;border-radius:22px;background:var(--paper);color:var(--ink);font-weight:700;max-width:100%;overflow-wrap:anywhere}
+#players i{font-style:normal;opacity:.55;margin-left:8px}
+.mode{display:block;width:100%;text-align:left;padding:14px 0 14px 38px;border-top:1px solid var(--line);position:relative}
+.mode b{display:block;font-size:19px}.mode span{color:var(--dim);font-size:15px}
+.mode::before{content:"";position:absolute;left:2px;top:19px;width:20px;height:20px;border:2px solid var(--dim);border-radius:50%}
+.mode[aria-checked=true]::before{border:7px solid var(--dare)}
+.main{width:100%;min-height:62px;border-radius:16px;background:var(--paper);color:var(--ink);font-weight:800;font-size:20px}
+.main:disabled{background:var(--line);color:var(--dim);cursor:default}
+.note{color:var(--dim);font-size:15px;text-align:center;min-height:24px;margin-bottom:10px}
+.push{margin-top:auto}
+/* choice */
+#choice{height:100vh;height:100dvh;position:relative;overflow:hidden;padding:0;background:var(--dare)}
+.half{position:absolute;left:0;width:100%;display:flex;font-size:clamp(52px,17vw,130px)}
+.half.t{z-index:1;inset:0;color:#fff;background:var(--truth);clip-path:polygon(0 0,100% 0,100% 44%,0 60%);align-items:flex-start;padding:27vh 22px 0}
+.half.d{top:44%;bottom:0;color:var(--ink);align-items:flex-end;justify-content:flex-end;padding:0 22px max(13vh,90px)}
+.top{position:absolute;z-index:2;top:max(16px,env(safe-area-inset-top));left:22px;right:12px;display:flex;justify-content:space-between;gap:12px;color:#fff;pointer-events:none}
+.top button{pointer-events:auto;min-height:44px;padding:0 10px;font-weight:700;align-self:flex-start}
+.who{font-size:clamp(28px,8vw,44px);font-weight:900;line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+.who small{display:block;font-size:16px;font-weight:500;letter-spacing:0;margin-bottom:4px}
+#rand{position:absolute;z-index:2;left:12px;bottom:max(14px,env(safe-area-inset-bottom));min-height:48px;padding:0 10px;color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+/* card */
+#card.truth{background:var(--truth);color:#fff}#card.dare{background:var(--dare);color:var(--ink)}
+.meta{display:flex;justify-content:space-between;gap:16px;font-weight:700}
+.meta span:first-child{overflow-wrap:anywhere}
+#text{margin:auto 0;padding:28px 0;font-size:clamp(30px,8.6vw,50px);font-weight:800;line-height:1.12;letter-spacing:-.025em;text-wrap:balance;overflow-wrap:break-word}
+#timer{width:100%;min-height:58px;margin-bottom:12px;border:2px solid currentColor;border-radius:16px;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.row button{min-height:50px;font-weight:700}.row button:disabled{opacity:.6;cursor:default}
+/* results */
+#scores{list-style:none;padding:0}
+#scores li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:22px;font-weight:700}
+#scores span:first-child{overflow-wrap:anywhere}
+.quiet{width:100%;min-height:54px;font-weight:700;margin-top:6px}
+@media (prefers-reduced-motion:no-preference){#card .wrap{animation:in .28s cubic-bezier(.2,.8,.2,1)}@keyframes in{from{transform:translateY(24px)}}}
+@media (max-height:520px){.half.t{padding-top:90px}.half{font-size:44px}}
+</style>
+</head>
+<body>
+<main>
+<div class="screen" id="setup"><div class="wrap">
+  <h1><span class="t">Правда</span><span>или</span><span class="d">действие</span></h1>
+  <section><h2>Кто играет</h2>
+    <form id="form"><input id="name" maxlength="20" placeholder="Имя игрока" aria-label="Имя игрока" autocomplete="off" enterkeyhint="done"><button class="add">Добавить</button></form>
+    <ul id="players"></ul></section>
+  <section><h2>Какие задания</h2><div id="modes" role="radiogroup" aria-label="Набор заданий"></div></section>
+  <div class="push"><p class="note" id="note" aria-live="polite"></p><button class="main" id="start">Начать игру</button></div>
+</div></div>
+
+<div class="screen" id="choice" hidden>
+  <button class="half t huge" data-pick="truth">Правда</button>
+  <button class="half d huge" data-pick="dare">Действие</button>
+  <div class="top"><div class="who"><small>Сейчас выбирает</small><span id="who"></span></div><button data-act="finish">Итоги</button></div>
+  <button id="rand">Пусть решит случай</button>
+</div>
+
+<div class="screen" id="card" hidden><div class="wrap">
+  <div class="meta"><span id="cardWho"></span><span id="kind"></span></div>
+  <p id="text" aria-live="polite"></p>
+  <button id="timer"></button>
+  <button class="main" data-act="done">Выполнено, +1 очко</button>
+  <div class="row"><button id="swap">Другое задание</button><button data-act="pass">Пропустить ход</button></div>
+</div></div>
+
+<div class="screen" id="results" hidden><div class="wrap">
+  <h1>Счёт</h1><ul id="scores"></ul>
+  <div class="push"><button class="main" data-act="resume">Играть дальше</button><button class="quiet" data-act="reset">Новая игра</button></div>
+</div></div>
+</main>
+<script src="tasks.js"></script>
+<script>
+const $=s=>document.querySelector(s), KEY='truth-or-dare';
+const fresh=()=>({screen:'setup',players:[],mode:'friends',turn:0,kind:'truth',task:null,swapped:false,used:{}});
+let s=fresh(), tick=null;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.players)&&TASKS[o.mode])s={...s,...o}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const rnd=n=>Math.floor(Math.random()*n);
+
+function draw(kind){
+  const list=TASKS[s.mode][kind], k=s.mode+kind;
+  let used=s.used[k]||[];
+  if(used.length>=list.length) used=used.slice(-1);          // колода кончилась: заново, без повтора подряд
+  const free=list.map((_,i)=>i).filter(i=>!used.includes(i)), i=free[rnd(free.length)];
+  s.used[k]=[...used,i];
+  const [text,sec]=[].concat(list[i]);
+  const others=s.players.filter((_,j)=>j!==s.turn);
+  s.kind=kind; s.task={text:text.replaceAll('{o}',()=>others[rnd(others.length)].name),sec:sec||0};
+}
+function stopTimer(){clearInterval(tick);tick=null}
+function show(screen){s.screen=screen;stopTimer();render();scrollTo(0,0)}
+function next(){s.turn=(s.turn+1)%s.players.length;show('choice')}
+function pick(kind){s.swapped=false;draw(kind);show('card')}
+const clock=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+
+function render(){
+  save();
+  for(const id of ['setup','choice','card','results']) $('#'+id).hidden=id!==s.screen;
+  const p=s.players[s.turn];
+  if(s.screen==='setup'){
+    $('#players').replaceChildren(...s.players.map((p,i)=>{
+      const li=document.createElement('li'),b=document.createElement('button'),x=document.createElement('i');
+      b.textContent=p.name;x.textContent='×';b.append(x);b.ariaLabel='Убрать: '+p.name;
+      b.onclick=()=>{s.players.splice(i,1);render()};li.append(b);return li}));
+    $('#modes').replaceChildren(...Object.entries(TASKS).map(([k,m])=>{
+      const b=document.createElement('button'),t=document.createElement('b'),d=document.createElement('span');
+      b.className='mode';b.setAttribute('role','radio');b.setAttribute('aria-checked',k===s.mode);
+      t.textContent=m.title;d.textContent=m.about;b.append(t,d);b.onclick=()=>{s.mode=k;render()};return b}));
+    const n=s.players.length, bad=n<2?'Добавьте хотя бы двух игроков':s.mode==='couple'&&n>2?'В наборе «Для двоих» играют ровно двое':'';
+    $('#note').textContent=bad||'Один телефон на всех, передавайте по кругу';$('#start').disabled=!!bad;
+  }
+  if(s.screen==='choice') $('#who').textContent=p.name;
+  if(s.screen==='card'){
+    $('#card').className='screen '+s.kind;$('#cardWho').textContent=p.name;
+    $('#kind').textContent=s.kind==='truth'?'Правда':'Действие';$('#text').textContent=s.task.text;
+    $('#timer').hidden=!s.task.sec;$('#timer').textContent='Запустить таймер '+clock(s.task.sec);
+    $('#swap').disabled=s.swapped;$('#swap').textContent=s.swapped?'Замена уже была':'Другое задание';
+  }
+  if(s.screen==='results') $('#scores').replaceChildren(...[...s.players].sort((a,b)=>b.score-a.score).map(p=>{
+    const li=document.createElement('li');for(const v of [p.name,p.score]){const e=document.createElement('span');e.textContent=v;li.append(e)}return li}));
+}
+function addName(){
+  const v=$('#name').value.trim();if(!v)return true;
+  if(s.players.length>=16){$('#note').textContent='Максимум 16 игроков';return false}
+  if(s.players.some(p=>p.name.toLowerCase()===v.toLowerCase())){$('#note').textContent='Такое имя уже есть, добавьте букву или прозвище';return false}
+  s.players.push({name:v,score:0});$('#name').value='';render();return true;
+}
+$('#form').onsubmit=e=>{e.preventDefault();addName();$('#name').focus()};
+$('#start').onclick=()=>{if(!addName()||$('#start').disabled)return;s.turn=rnd(s.players.length);show('choice')};
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>pick(b.dataset.pick));
+$('#rand').onclick=()=>pick(rnd(2)?'truth':'dare');
+$('#swap').onclick=()=>{s.swapped=true;draw(s.kind);show('card')};
+$('#timer').onclick=()=>{
+  if(tick){stopTimer();$('#timer').textContent='Запустить заново '+clock(s.task.sec);return}
+  const end=Date.now()+s.task.sec*1000;
+  const step=()=>{const n=Math.ceil((end-Date.now())/1000);
+    if(n<=0){stopTimer();$('#timer').textContent='Время вышло';navigator.vibrate?.([200,100,200])}
+    else $('#timer').textContent='Осталось '+clock(n)};
+  tick=setInterval(step,200);step();
+};
+const acts={done(){s.players[s.turn].score++;next()},pass:next,finish(){show('results')},resume(){show('choice')},
+  reset(){s.players.forEach(p=>p.score=0);s.used={};s.turn=0;show('setup')}};
+document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>acts[b.dataset.act]());
+if(s.screen!=='setup'&&(s.players.length<2||!s.players[s.turn]||(s.screen==='card'&&!s.task)))s.screen='setup';
+render();
+</script>
+</body>
+</html>
